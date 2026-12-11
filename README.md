@@ -36,3 +36,25 @@ Figures are rounded. The recommendations are proposals based on the dashboard.
 ## Repository contents
 
 This case study includes the dashboard screenshot and project summary. The Power BI report file and source dataset are outside the scope of this repository.
+
+
+## Methodology
+
+1. **Prepare the sales data.** In Power Query, check for duplicate rows and missing identifiers. Standardise category and location labels, set order dates to Date, and validate quantities, prices and sales amounts.
+2. **Build the model.** Use the sales fact table for transaction activity and connect it to Customer, Product, Store, Supplier and Date dimensions through one-to-many relationships. Use the Date dimension for monthly trends and year comparisons.
+3. **Calculate and review the KPIs.** Sum sales and quantities. Count distinct customers and orders so repeated order lines contribute to totals without inflating the customer or order count. Calculate order averages from these totals and compare results by year and supplier.
+
+## Calculated measures (DAX)
+
+These example definitions reproduce the KPI logic using illustrative table and column names. The original Power BI model and DAX expressions were unavailable for verification. The examples assume populated customer and order IDs and a sales amount recorded at the row level.
+
+| Measure | Example DAX | Meaning |
+| --- | --- | --- |
+| Total Sales | `SUM('Sales'[Total Sales Amount])` | Sales value in the current filter context |
+| Total Quantity Sold | `SUM('Sales'[Quantity])` | Units sold |
+| Total Customers | `DISTINCTCOUNT('Sales'[Customer ID])` | Distinct customers with sales records |
+| Total Orders | `DISTINCTCOUNT('Sales'[Order ID])` | Distinct orders, used as the denominator for both averages |
+| Average Order Value | `DIVIDE([Total Sales], [Total Orders])` | Sales per order |
+| Average Order Quantity | `DIVIDE([Total Quantity Sold], [Total Orders])` | Units per order |
+
+`DIVIDE` returns blank when the order count is zero or blank. Year and supplier slicers filter the sales rows used by the measures.
