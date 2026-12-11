@@ -14,12 +14,11 @@ I turned a flat retail sales file into an interactive executive dashboard for co
 | Average order value | $2,520 |
 | Average order quantity | 10.10 units |
 
-## What I built
+## How I built it
 
-- **Power Query** — Checked for duplicate transactions, missing values and inconsistent identifiers. Standardised text fields, corrected data types and validated dates, prices, quantities and sales amounts.
-- **Data model** — Separated the flat file into a sales fact table and Customer, Product, Store, Supplier and Date dimensions. Used one-to-many relationships and a dedicated date dimension for monthly comparisons.
-- **DAX** — Created measures for sales, units sold, customers, orders, average order value and average order quantity.
-- **Power BI report** — Built five KPI cards with monthly sparklines, year and supplier slicers, and visuals for sales trends, products, categories, locations, customer gender and store managers.
+I cleaned the retail transactions in Power Query, built a star schema, and used DAX to calculate the sales and order KPIs. Year and supplier slicers let users compare results across the same set of measures.
+
+[Methodology](docs/methodology.md) · [DAX measures](docs/dax-measures.md)
 
 ## Findings and business recommendations
 
@@ -36,25 +35,3 @@ Figures are rounded. The recommendations are proposals based on the dashboard.
 ## Repository contents
 
 This case study includes the dashboard screenshot and project summary. The Power BI report file and source dataset are outside the scope of this repository.
-
-
-## Methodology
-
-1. **Prepare the sales data.** In Power Query, check for duplicate rows and missing identifiers. Standardise category and location labels, set order dates to Date, and validate quantities, prices and sales amounts.
-2. **Build the model.** Use the sales fact table for transaction activity and connect it to Customer, Product, Store, Supplier and Date dimensions through one-to-many relationships. Use the Date dimension for monthly trends and year comparisons.
-3. **Calculate and review the KPIs.** Sum sales and quantities. Count distinct customers and orders so repeated order lines contribute to totals without inflating the customer or order count. Calculate order averages from these totals and compare results by year and supplier.
-
-## Calculated measures (DAX)
-
-These example definitions reproduce the KPI logic using illustrative table and column names. The original Power BI model and DAX expressions were unavailable for verification. The examples assume populated customer and order IDs and a sales amount recorded at the row level.
-
-| Measure | Example DAX | Meaning |
-| --- | --- | --- |
-| Total Sales | `SUM('Sales'[Total Sales Amount])` | Sales value in the current filter context |
-| Total Quantity Sold | `SUM('Sales'[Quantity])` | Units sold |
-| Total Customers | `DISTINCTCOUNT('Sales'[Customer ID])` | Distinct customers with sales records |
-| Total Orders | `DISTINCTCOUNT('Sales'[Order ID])` | Distinct orders, used as the denominator for both averages |
-| Average Order Value | `DIVIDE([Total Sales], [Total Orders])` | Sales per order |
-| Average Order Quantity | `DIVIDE([Total Quantity Sold], [Total Orders])` | Units per order |
-
-`DIVIDE` returns blank when the order count is zero or blank. Year and supplier slicers filter the sales rows used by the measures.
